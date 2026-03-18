@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Visit Records</p>
+          <h1>全部走访记录</h1>
+          <p class="muted">仅展示社工和志愿者的走访记录。</p>
+        </div>
+        <a href="/" class="ghost-link">返回管理员首页</a>
+      </div>
+
+      {{if .Flash}}
+      <div class="flash">{{.Flash}}</div>
+      {{end}}
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>老人</th>
+              <th>走访人</th>
+              <th>方式</th>
+              <th>状态</th>
+              <th>家属</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Visits}}
+            <tr>
+              <td>{{formatTime .VisitAt}}</td>
+              <td>{{.ElderName}}</td>
+              <td>{{.VisitorName}}</td>
+              <td>{{.Method}}</td>
+              <td>{{.Status}}</td>
+              <td>{{if .FamilyNames}}{{.FamilyNames}}{{else}}-{{end}}</td>
+              <td><a href="/visits/{{.ID}}" class="table-link">查看详情</a></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="7" class="muted">当前没有走访记录。</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Staff Details</p>
+          <h1>员工明细</h1>
+          <p class="muted">总数：{{if .MetricCards}}{{(index .MetricCards 0).Value}}{{else}}0{{end}}</p>
+        </div>
+        <a href="/" class="ghost-link">返回管理员首页</a>
+      </div>
+
+      {{if .Flash}}
+      <div class="flash">{{.Flash}}</div>
+      {{end}}
+
+      <div class="group-stack">
+        {{range .StaffSections}}
+        <section class="section-card">
+          <div class="panel-title">
+            <div>
+              <h2>{{.Title}}</h2>
+              <span class="muted">按角色分类查看员工详情与负责工单。</span>
+            </div>
+            <span class="chip">{{len .Groups}} 人</span>
+          </div>
+
+          <div class="group-stack">
+            {{range .Groups}}
+            <article class="section-card">
+              <div class="panel-title">
+                <div>
+                  <h3>{{.Staff.Name}}</h3>
+                  <span class="muted">{{roleText .Staff.Role}} / {{.Staff.Phone}} / 走访记录 {{.VisitCount}} 条</span>
+                </div>
+                <span class="chip">负责工单 {{len .Tickets}} 单</span>
+              </div>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>工单类型</th>
+                      <th>老人</th>
+                      <th>当前状态</th>
+                      <th>待审批状态</th>
+                      <th>截止时间</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{range .Tickets}}
+                    <tr class="{{if ticketIsClosed .Status}}ticket-row-closed{{end}}">
+                      <td>{{.Type}}</td>
+                      <td>{{.ElderName}}</td>
+                      <td>{{ticketStatusText .Status}}{{if ticketIsClosed .Status}} <span class="status-badge {{ticketClosureBadgeClass .ClosureReason}}">{{ticketBadgeText .ClosureReason}}</span>{{end}}</td>
+                      <td>{{if .PendingStatus}}{{ticketStatusText .PendingStatus}}{{else}}-{{end}}</td>
+                      <td>{{formatTime .DueAt}}</td>
+                      <td><a href="/tickets/{{.ID}}?back=%2Fstaff" class="table-link">查看详情</a></td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="6" class="muted">当前没有负责工单。</td></tr>
+                    {{end}}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+            {{else}}
+            <div class="empty-card">当前没有该角色员工数据。</div>
+            {{end}}
+          </div>
+        </section>
+        {{else}}
+        <div class="empty-card">当前没有员工数据。</div>
+        {{end}}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

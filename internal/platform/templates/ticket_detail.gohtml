@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Ticket Detail</p>
+          <h1>{{.DetailTicket.ElderName}} / {{.DetailTicket.Type}}</h1>
+          <p class="muted">
+            当前状态：{{ticketStatusText .DetailTicket.Status}}
+            {{if ticketIsClosed .DetailTicket.Status}}
+            <span class="status-badge {{ticketClosureBadgeClass .DetailTicket.ClosureReason}}">{{ticketBadgeText .DetailTicket.ClosureReason}}</span>
+            {{end}}
+          </p>
+        </div>
+        <a href="{{.BackPath}}" class="ghost-link">返回上一页</a>
+      </div>
+
+      <div class="grid two">
+        <div class="table-card">
+          <h4>工单信息</h4>
+          <div class="detail-list">
+            <div><strong>优先级：</strong>{{.DetailTicket.Priority}}</div>
+            <div><strong>申请人：</strong>{{.DetailTicket.RequesterName}} / {{.DetailTicket.RequesterPhone}}</div>
+            <div><strong>负责人：</strong>{{if .DetailTicket.AssignedToName}}{{.DetailTicket.AssignedToName}} / {{.DetailTicket.AssignedPhone}}{{else}}待分派{{end}}</div>
+            <div><strong>截止时间：</strong>{{formatTime .DetailTicket.DueAt}}</div>
+            <div><strong>工单说明：</strong>{{.DetailTicket.Description}}</div>
+            <div><strong>完成备注：</strong>{{if .DetailTicket.CompletionNotes}}{{.DetailTicket.CompletionNotes}}{{else}}-{{end}}</div>
+            <div><strong>待审批状态：</strong>{{if .DetailTicket.PendingStatus}}{{ticketStatusText .DetailTicket.PendingStatus}}{{else}}-{{end}}</div>
+            <div><strong>申请人：</strong>{{if .DetailTicket.PendingByName}}{{.DetailTicket.PendingByName}}{{else}}-{{end}}</div>
+            <div><strong>申请备注：</strong>{{if .DetailTicket.PendingRemark}}{{.DetailTicket.PendingRemark}}{{else}}-{{end}}</div>
+          </div>
+        </div>
+        <div class="table-card">
+          <h4>老人和家属信息</h4>
+          <div class="detail-list">
+            <div><strong>老人：</strong>{{.DetailTicket.ElderName}}</div>
+            <div><strong>家属：</strong>{{if .DetailTicket.FamilyNames}}{{.DetailTicket.FamilyNames}}{{else}}-{{end}}</div>
+            <div><strong>家属电话：</strong>{{if .DetailTicket.FamilyPhones}}{{.DetailTicket.FamilyPhones}}{{else}}-{{end}}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

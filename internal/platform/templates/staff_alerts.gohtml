@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Staff Alerts</p>
+          <h1>相关提醒历史</h1>
+          <p class="muted">未读提醒会置顶显示，已读提醒也会保留历史记录。</p>
+        </div>
+        <a href="/" class="ghost-link">返回看板</a>
+      </div>
+
+      {{if .Flash}}
+      <div class="flash">{{.Flash}}</div>
+      {{end}}
+
+      <div class="alert-stack">
+        {{range .Alerts}}
+        <article class="alert-card {{.Level}}">
+          <div>
+            <div class="alert-meta-row">
+              <strong>{{.Title}}</strong>
+              {{if .IsRead}}<span class="chip chip-muted">已读</span>{{else}}<span class="chip">未读</span>{{end}}
+            </div>
+            <p>{{.Content}}</p>
+            <small>{{formatTime .CreatedAt}}</small>
+          </div>
+          {{if .IsRead}}
+          <span class="muted">已读记录已保留</span>
+          {{else}}
+          <form method="post" action="/alerts/read">
+            <input type="hidden" name="alert_id" value="{{.ID}}">
+            <input type="hidden" name="redirect_to" value="/staff/alerts">
+            <button type="submit">标记已读</button>
+          </form>
+          {{end}}
+        </article>
+        {{else}}
+        <div class="empty-card">当前没有相关提醒历史。</div>
+        {{end}}
+      </div>
+    </section>
+  </main>
+  {{if .Flash}}
+  <script>
+    window.addEventListener("load", function () {
+      const current = new URL(window.location.href);
+      if (current.searchParams.has("flash")) {
+        current.searchParams.delete("flash");
+        window.history.replaceState({}, "", current.pathname + (current.searchParams.toString() ? "?" + current.searchParams.toString() : "") + current.hash);
+      }
+    });
+  </script>
+  {{end}}
+</body>
+</html>

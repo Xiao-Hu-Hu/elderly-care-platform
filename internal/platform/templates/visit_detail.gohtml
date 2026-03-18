@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Visit Detail</p>
+          <h1>{{.DetailVisit.ElderName}} 的走访记录</h1>
+          <p class="muted">走访人：{{.DetailVisit.VisitorName}} / {{formatTime .DetailVisit.VisitAt}}</p>
+        </div>
+        <a href="{{.BackPath}}" class="ghost-link">返回首页</a>
+      </div>
+
+      <div class="table-card">
+        <div class="detail-list">
+          <div><strong>走访方式：</strong>{{.DetailVisit.Method}}</div>
+          <div><strong>状态：</strong>{{.DetailVisit.Status}}</div>
+          <div><strong>后续服务需求：</strong>{{if .DetailVisit.ServiceNeeded}}{{.DetailVisit.ServiceNeeded}}{{else}}-{{end}}</div>
+          <div><strong>家属：</strong>{{if .DetailVisit.FamilyNames}}{{.DetailVisit.FamilyNames}} / {{.DetailVisit.FamilyPhones}}{{else}}-{{end}}</div>
+          <div><strong>需要继续跟进：</strong>{{if .DetailVisit.NeedFollowUp}}是{{else}}否{{end}}</div>
+          <div><strong>走访摘要：</strong>{{.DetailVisit.Summary}}</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

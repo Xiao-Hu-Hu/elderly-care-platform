@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Plan Detail</p>
+          <h1>{{.DetailPlan.ElderName}} 的关怀计划</h1>
+          <p class="muted">负责人：{{.DetailPlan.OwnerName}} / {{.DetailPlan.OwnerPhone}}</p>
+        </div>
+        <a href="{{.BackPath}}" class="ghost-link">返回上一页</a>
+      </div>
+
+      {{if .Flash}}<div class="flash flash-inline">{{.Flash}}</div>{{end}}
+
+      <div class="grid two">
+        <div class="table-card">
+          <h4>计划详情</h4>
+          <div class="detail-list">
+            <div><strong>计划状态：</strong>{{if .DetailPlan.IsCanceled}}已取消{{else}}进行中{{end}}</div>
+            <div><strong>服务频率：</strong>{{.DetailPlan.Frequency}}</div>
+            <div><strong>服务方式：</strong>{{.DetailPlan.Method}}</div>
+            <div><strong>负责人：</strong>{{.DetailPlan.OwnerName}}</div>
+            <div><strong>负责人电话：</strong>{{.DetailPlan.OwnerPhone}}</div>
+            <div><strong>下次执行：</strong>{{formatTime .DetailPlan.NextVisitAt}}</div>
+            <div><strong>节假日重点关怀：</strong>{{if .DetailPlan.HolidayCare}}是{{else}}否{{end}}</div>
+            {{if .DetailPlan.IsCanceled}}
+            <div><strong>取消时间：</strong>{{formatTime .DetailPlan.CanceledAt}}</div>
+            <div><strong>取消人：</strong>{{.DetailPlan.CanceledByName}}</div>
+            {{end}}
+          </div>
+        </div>
+
+        <div class="group-stack">
+          {{if .CanEdit}}
+          <form method="post" action="/plans/{{.DetailPlan.ID}}/update" class="form-card">
+            <h4>修改计划</h4>
+            <select name="frequency" required>
+              <option value="每周一次" {{if eq .DetailPlan.Frequency "每周一次"}}selected{{end}}>每周一次</option>
+              <option value="每两周一次" {{if eq .DetailPlan.Frequency "每两周一次"}}selected{{end}}>每两周一次</option>
+              <option value="每月一次" {{if eq .DetailPlan.Frequency "每月一次"}}selected{{end}}>每月一次</option>
+            </select>
+            <input name="method" value="{{.DetailPlan.Method}}" required>
+            <select name="owner_id" required>
+              {{range .PlanOwners}}
+              <option value="{{.ID}}" {{if eq $.DetailPlan.OwnerID .ID}}selected{{end}}>{{.Name}} / {{.Phone}} / {{roleText .Role}}</option>
+              {{end}}
+            </select>
+            <input name="next_visit_at" type="datetime-local" value="{{.DetailPlan.NextVisitAt.Format "2006-01-02T15:04"}}" required>
+            <label class="checkbox"><input type="checkbox" name="holiday_care" {{if .DetailPlan.HolidayCare}}checked{{end}}>节假日重点关怀</label>
+            <button type="submit">保存修改</button>
+          </form>
+          {{end}}
+
+          {{if .CanCancel}}
+          <form method="post" action="/plans/{{.DetailPlan.ID}}/cancel" class="form-card danger-zone" onsubmit="return confirm('确认取消该关怀计划吗？系统会同步将关联工单标记为已取消并结案。');">
+            <h4>取消计划</h4>
+            <p class="muted">取消后计划不会被物理删除，但不会继续出现在家属端的有效关怀计划列表中。</p>
+            <button type="submit" class="danger-button">取消关怀计划</button>
+          </form>
+          {{else if .DetailPlan.IsCanceled}}
+          <div class="form-card danger-zone">
+            <h4>取消状态</h4>
+            <p class="muted">该关怀计划已取消，关联工单已同步标记为已取消并结案。</p>
+          </div>
+          {{end}}
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-panel">
+      <div class="auth-copy">
+        <p class="eyebrow">{{.PortalName}}</p>
+        <h1>{{.PortalHeadline}}</h1>
+        <p class="muted">{{.PortalIntro}}</p>
+        <p class="muted">{{.PortalHint}}</p>
+      </div>
+
+      <form method="post" action="/register" class="auth-form">
+        <h2>注册新账号</h2>
+        {{if .Flash}}
+        <div class="flash flash-inline">{{.Flash}}</div>
+        {{end}}
+        <input name="phone" placeholder="11 位手机号" maxlength="11" required>
+        <input name="name" placeholder="用户名，最多 8 个字" maxlength="24" required>
+        <input name="password" type="password" placeholder="密码不少于 6 位" required>
+        <select name="role" required>
+          <option value="">请选择角色</option>
+          <option value="worker">社工</option>
+          <option value="family">家属</option>
+          <option value="volunteer">志愿者</option>
+        </select>
+        <button type="submit">注册</button>
+        <p class="auth-link">已有账号？<a href="/login">返回登录</a></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

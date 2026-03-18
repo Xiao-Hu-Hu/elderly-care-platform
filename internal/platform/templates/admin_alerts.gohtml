@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Alert Overview</p>
+          <h1>风险提示总览</h1>
+          <p class="muted">展示全部风险提示及各自的已读人数。</p>
+        </div>
+        <a href="/" class="ghost-link">返回管理员首页</a>
+      </div>
+
+      {{if .Flash}}
+      <div class="flash">{{.Flash}}</div>
+      {{end}}
+
+      <div class="alert-stack">
+        {{range .Alerts}}
+        <article class="alert-card {{.Level}}">
+          <div>
+            <strong>{{.Title}}</strong>
+            <p>{{.Content}}</p>
+            <small>{{formatTime .CreatedAt}} / {{roleText .TargetRole}} / 已读 {{.ReadCount}}{{if .ReadTotal}} / {{.ReadTotal}}{{end}}</small>
+          </div>
+          <span class="muted">管理员端仅查看统计</span>
+        </article>
+        {{else}}
+        <div class="empty-card">当前没有风险提示。</div>
+        {{end}}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

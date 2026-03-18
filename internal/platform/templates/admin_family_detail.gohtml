@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Family Details</p>
+          <h1>家属绑定老人明细</h1>
+          <p class="muted">总数：{{if .MetricCards}}{{(index .MetricCards 0).Value}}{{else}}0{{end}}</p>
+        </div>
+        <a href="/" class="ghost-link">返回管理员首页</a>
+      </div>
+
+      {{if .Flash}}
+      <div class="flash">{{.Flash}}</div>
+      {{end}}
+
+      <div class="group-stack">
+        {{range .FamilyGroups}}
+        <article class="section-card">
+          <div class="panel-title">
+            <div>
+              <h3>{{.Family.Name}}</h3>
+              <span class="muted">{{.Family.Phone}} / {{roleText .Family.Role}}</span>
+            </div>
+            <span class="chip">绑定老人 {{len .Elders}} 位</span>
+          </div>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th>老人姓名</th>
+                  <th>年龄</th>
+                  <th>社区</th>
+                  <th>风险标签</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{range .Elders}}
+                <tr>
+                  <td>{{.Name}}</td>
+                  <td>{{.Age}}</td>
+                  <td>{{.Community}}</td>
+                  <td>{{join .RiskTags " / "}}</td>
+                  <td><a href="/elders/{{.ID}}" class="table-link">查看档案</a></td>
+                </tr>
+                {{end}}
+              </tbody>
+            </table>
+          </div>
+        </article>
+        {{else}}
+        <div class="empty-card">当前没有家属绑定老人数据。</div>
+        {{end}}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

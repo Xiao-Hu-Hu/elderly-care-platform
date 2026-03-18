@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Elder Detail</p>
+          <h1>{{.DetailElder.Name}}</h1>
+          <p class="muted">家属：{{if .DetailElder.FamilyNames}}{{.DetailElder.FamilyNames}} / {{.DetailElder.FamilyPhones}}{{else}}-{{end}}</p>
+        </div>
+        <a href="{{.BackPath}}" class="ghost-link">返回首页</a>
+      </div>
+
+      {{if .Flash}}<div class="flash flash-inline">{{.Flash}}</div>{{end}}
+
+      <div class="grid two">
+        <div class="table-card">
+          <h4>档案信息</h4>
+          <div class="detail-list">
+            <div><strong>年龄：</strong>{{.DetailElder.Age}}</div>
+            <div><strong>社区：</strong>{{.DetailElder.Community}}</div>
+            <div><strong>住址：</strong>{{.DetailElder.Address}}</div>
+            <div><strong>居住情况：</strong>{{.DetailElder.LivingSituation}}</div>
+            <div><strong>紧急联系人：</strong>{{.DetailElder.EmergencyContact}}</div>
+            <div><strong>风险标签：</strong>{{join .DetailElder.RiskTags " / "}}</div>
+          </div>
+        </div>
+
+        {{if .CanEdit}}
+        <form method="post" action="/elders/{{.DetailElder.ID}}/update" class="form-card">
+          <h4>修改档案</h4>
+          <input name="name" value="{{.DetailElder.Name}}" required>
+          <input name="age" type="number" min="1" value="{{.DetailElder.Age}}" required>
+          <input name="community" value="{{.DetailElder.Community}}" required>
+          <input name="address" value="{{.DetailElder.Address}}" required>
+          <input name="living_situation" value="{{.DetailElder.LivingSituation}}" required>
+          <input name="emergency_contact" value="{{.DetailElder.EmergencyContact}}" required>
+          <input name="risk_tags" value="{{join .DetailElder.RiskTags ","}}">
+          <button type="submit">保存修改</button>
+        </form>
+
+        <form method="post" action="/elders/{{.DetailElder.ID}}/delete" class="form-card danger-zone" onsubmit="return confirm('确认删除该老人档案及关联的走访、工单和提醒记录吗？');">
+          <h4>删除档案</h4>
+          <p class="muted">删除后会同步移除该老人的走访记录、服务订单、提醒记录和绑定关系。</p>
+          <button type="submit" class="danger-button">删除老人档案</button>
+        </form>
+        {{end}}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

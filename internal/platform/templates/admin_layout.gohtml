@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <p class="eyebrow">Admin Portal</p>
+        <h1>管理员管理端</h1>
+        <p class="muted">独立于家属、社工和志愿者入口，专门处理审批、总览和风险提醒。</p>
+      </div>
+
+      <div class="profile-card">
+        <span class="chip">{{.RoleLabel}}</span>
+        <h2>{{.CurrentUser.Name}}</h2>
+        <p>{{.CurrentUser.Phone}}</p>
+      </div>
+
+      <form method="post" action="/logout" class="logout-form">
+        <button type="submit" class="ghost-button">退出登录</button>
+      </form>
+
+      <nav>
+        <a href="#overview">总览</a>
+        <a href="/families">家属明细</a>
+        <a href="/staff">员工明细</a>
+        <a href="#approvals">审批区</a>
+        <a href="#alerts">风险提示</a>
+        <a href="/visits">走访记录</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      {{if .Flash}}
+      <div class="flash">{{.Flash}}</div>
+      {{end}}
+
+      <section id="overview" class="hero">
+        <div>
+          <p class="eyebrow">Admin Dashboard</p>
+          <h2>查看绑定老人、员工、待审批工单和风险提示</h2>
+          <p class="muted">点击指标卡可进入家属或员工详情，审批区负责控制工单状态真正流转。</p>
+        </div>
+        <div class="metric-grid">
+          {{range .MetricCards}}
+          <a href="{{.Href}}" class="metric-link">
+            <article class="metric-card">
+              <span>{{.Label}}</span>
+              <strong>{{.Value}}</strong>
+              <small>{{.Subtitle}}</small>
+            </article>
+          </a>
+          {{end}}
+        </div>
+      </section>
+
+      <section id="approvals" class="panel">
+        <div class="panel-title">
+          <h3>待审批工单</h3>
+          <span class="muted">社工和志愿者提交状态变更后，只有管理员审批通过才会真正修改工单状态。</span>
+        </div>
+        <div class="table-card compact-gap">
+          {{range .PendingApprovals}}
+          <div class="approval-card">
+            <div class="approval-meta">
+              <strong>{{.ElderName}} / {{.Type}}</strong>
+              <span class="muted">当前状态：{{ticketStatusText .Status}}，申请状态：{{ticketStatusText .PendingStatus}}</span>
+              <span class="muted">申请人：{{.PendingByName}}，申请时间：{{formatTime .PendingAt}}</span>
+              {{if .PendingRemark}}<p class="muted">申请备注：{{.PendingRemark}}</p>{{end}}
+              <a href="/tickets/{{.ID}}" class="table-link">查看工单详情</a>
+            </div>
+            <div class="approval-actions">
+              <form method="post" action="/tickets/review" class="inline-form admin-inline-form">
+                <input type="hidden" name="ticket_id" value="{{.ID}}">
+                <input type="hidden" name="decision" value="approve">
+                <input name="remark" placeholder="审批备注（可选）">
+                <button type="submit">审批通过</button>
+              </form>
+              <form method="post" action="/tickets/review" class="inline-form admin-inline-form">
+                <input type="hidden" name="ticket_id" value="{{.ID}}">
+                <input type="hidden" name="decision" value="reject">
+                <input name="remark" placeholder="驳回原因" required>
+                <button type="submit" class="danger-button">驳回申请</button>
+              </form>
+            </div>
+          </div>
+          {{else}}
+          <div class="empty-card">当前没有待审批工单。</div>
+          {{end}}
+        </div>
+      </section>
+
+      <section id="alerts" class="panel">
+        <div class="panel-title">
+          <h3>风险提示</h3>
+          <span class="muted">支持管理员手动发布，也会自动生成工单超期提醒。</span>
+        </div>
+        <div class="grid two">
+          <form method="post" action="/alerts/create" class="form-card">
+            <h4>发布风险提示</h4>
+            <input name="title" placeholder="标题" required>
+            <select name="level" required>
+              <option value="info">普通提示</option>
+              <option value="warning">预警</option>
+              <option value="critical">高风险</option>
+            </select>
+            <select name="target_role" required>
+              <option value="all">全部角色</option>
+              <option value="family">家属</option>
+              <option value="worker">社工</option>
+              <option value="volunteer">志愿者</option>
+              <option value="admin">管理员</option>
+            </select>
+            <textarea name="content" placeholder="请输入风险提示内容" required></textarea>
+            <button type="submit">发布提示</button>
+          </form>
+
+          <div class="alert-stack alert-stack-limited">
+            {{range .Alerts}}
+            <article class="alert-card {{.Level}}">
+              <div>
+                <strong>{{.Title}}</strong>
+                <p>{{.Content}}</p>
+                <small>{{formatTime .CreatedAt}} / {{roleText .TargetRole}} / 已读 {{.ReadCount}}{{if .ReadTotal}} / {{.ReadTotal}}{{end}}</small>
+              </div>
+              <span class="muted">已读人数统计</span>
+            </article>
+            {{else}}
+            <div class="empty-card">当前没有风险提示。</div>
+            {{end}}
+            <div class="table-footer">
+              <a href="/alerts" class="ghost-link">查看全部风险提示</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>{{.VisitsTitle}}</h3>
+          <span class="muted">这里只展示最新 8 条，点击进入可查看全部社工和志愿者走访记录。</span>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>老人</th>
+                <th>走访人</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{range .Visits}}
+              <tr>
+                <td>{{formatTime .VisitAt}}</td>
+                <td>{{.ElderName}}</td>
+                <td>{{.VisitorName}}</td>
+                <td>{{.Status}}</td>
+                <td><a href="/visits/{{.ID}}" class="table-link">查看详情</a></td>
+              </tr>
+              {{else}}
+              <tr><td colspan="5" class="muted">当前没有走访记录。</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <a href="/visits" class="ghost-link">查看全部走访记录</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  {{if .Flash}}
+  <script>
+    window.addEventListener("load", function () {
+      const current = new URL(window.location.href);
+      if (current.searchParams.has("flash")) {
+        current.searchParams.delete("flash");
+        window.history.replaceState({}, "", current.pathname + (current.searchParams.toString() ? "?" + current.searchParams.toString() : "") + current.hash);
+      }
+    });
+  </script>
+  {{end}}
+  {{if .Popup}}
+  <script>
+    window.addEventListener("load", function () {
+      alert({{printf "%q" .Popup}});
+    });
+  </script>
+  {{end}}
+</body>
+</html>

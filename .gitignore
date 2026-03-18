@@ -1,0 +1,11 @@
+.gocache/
+.gomodcache/
+.env
+.env.local
+.idea/
+data/
+*.exe
+run.out
+run.err
+家属端 AI 聊天助手开发文档.md
+老年人社区服务与关怀平台.md

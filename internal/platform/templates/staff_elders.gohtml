@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <main class="detail-shell">
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">Staff Elders</p>
+          <h1>服务老人明细</h1>
+          <p class="muted">查看自己负责工单覆盖的全部老人及其家属信息。</p>
+        </div>
+        <a href="/" class="ghost-link">返回看板</a>
+      </div>
+
+      {{if .Flash}}
+      <div class="flash">{{.Flash}}</div>
+      {{end}}
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>老人</th>
+              <th>年龄</th>
+              <th>社区</th>
+              <th>家属</th>
+              <th>家属电话</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Elders}}
+            <tr>
+              <td>{{.Name}}</td>
+              <td>{{.Age}}</td>
+              <td>{{.Community}}</td>
+              <td>{{if .FamilyNames}}{{.FamilyNames}}{{else}}-{{end}}</td>
+              <td>{{if .FamilyPhones}}{{.FamilyPhones}}{{else}}-{{end}}</td>
+              <td><a href="/elders/{{.ID}}?back=%2Fstaff%2Felders" class="table-link">查看详情</a></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="6" class="muted">当前没有服务老人数据。</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
